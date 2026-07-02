@@ -22,6 +22,10 @@ export default function BlogPost() {
   const [subscribed, setSubscribed] = useState(false);
   const [submitting, setSubmitting] = useState(false);
 
+  // AI Summary states
+  const [aiSummary, setAiSummary] = useState("");
+  const [generatingAi, setGeneratingAi] = useState(false);
+
   // Scroll Progress Tracking
   useEffect(() => {
     const handleScroll = () => {
@@ -79,6 +83,26 @@ export default function BlogPost() {
     }, 1000);
   };
 
+  const generateAiSummary = async () => {
+    setGeneratingAi(true);
+    try {
+      const text = document.getElementById("post-body")?.innerText || "";
+      const response = await fetch("/api/summarize", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ text }),
+      });
+      const data = await response.json();
+      if (data.summary) {
+        setAiSummary(data.summary);
+      }
+    } catch (error) {
+      console.error("Failed to fetch AI summary:", error);
+    } finally {
+      setGeneratingAi(false);
+    }
+  };
+
   return (
     <article className="relative" id="main-blog-post">
       {/* Top Reading Progress Bar */}
@@ -122,7 +146,7 @@ export default function BlogPost() {
       <div className="font-serif text-gray-400 text-base sm:text-lg leading-relaxed max-w-2xl mx-auto px-1" id="post-body">
         {/* Dropcap paragraph */}
         <p className="mb-6 first-letter:text-6xl first-letter:font-bold first-letter:text-white first-letter:float-left first-letter:mr-3 first-letter:font-serif first-letter:h-12 first-letter:mt-1">
-          n a society obsessed with speed, instant feedback, and hyper-connectivity, taking a step back is often viewed as a regression. We measure our engineering output in daily commits, our social validity in instant notifications, and our relaxation in short, dopamine-heavy scroll sessions. But at what cost does this perpetual acceleration come?
+          In a society obsessed with speed, instant feedback, and hyper-connectivity, taking a step back is often viewed as a regression. We measure our engineering output in daily commits, our social validity in instant notifications, and our relaxation in short, dopamine-heavy scroll sessions. But at what cost does this perpetual acceleration come?
         </p>
 
         <p className="mb-6">
@@ -157,7 +181,7 @@ export default function BlogPost() {
           So how do we transition from perpetual reactivity to deliberate creation? The answer lies in designing conscious constraints into our daily routines:
         </p>
 
-        <ul className="list-disc list-inside space-y-3 mb-8 pl-4 text-sm sm:text-base text-gray-400 font-sans">
+        <ul className="list-disc list-outside space-y-3 mb-8 pl-6 text-sm sm:text-base text-gray-400 font-sans">
           <li>
             <strong className="text-white">Decouple Dev and Comms:</strong> Establish rigid boundaries between writing code or prose and checking messaging clients. Designate small, specific blocks of time for alignment, and shut down chat clients outside of them.
           </li>
@@ -172,6 +196,52 @@ export default function BlogPost() {
         <p className="mb-6">
           As builders of digital tools, we hold a unique responsibility. We must design software that respects human cognitive limits, rather than actively hunting for attention metrics. But before we can build calm technology for others, we must learn to cultivate stillness within ourselves.
         </p>
+
+        {/* AI Insight Section */}
+        <div className="mt-12 mb-8 p-6 bg-amber-500/5 border border-amber-500/20 rounded-2xl" id="ai-insight">
+          <div className="flex items-center gap-2 mb-4 text-amber-500">
+            <Sparkles size={18} />
+            <h4 className="font-serif font-semibold text-lg">AI Insight</h4>
+          </div>
+
+          {aiSummary ? (
+            <div className="animate-fade-in">
+              <p className="text-gray-300 italic text-base leading-relaxed">
+                "{aiSummary}"
+              </p>
+              <button
+                onClick={() => setAiSummary("")}
+                className="mt-4 text-[10px] font-mono text-gray-500 hover:text-amber-500 transition-colors uppercase tracking-widest cursor-pointer"
+              >
+                &mdash; Dismiss Analysis
+              </button>
+            </div>
+          ) : (
+            <div>
+              <p className="text-gray-400 text-sm mb-5 leading-relaxed">
+                Harness the Gemini API to distill this essay's core philosophy into a poetic essence.
+              </p>
+              <button
+                onClick={generateAiSummary}
+                disabled={generatingAi}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-[#0F1115] border border-amber-500/30 text-amber-500 text-xs font-semibold rounded-lg hover:bg-amber-500/10 transition-all cursor-pointer disabled:opacity-50"
+                id="generate-ai-btn"
+              >
+                {generatingAi ? (
+                  <>
+                    <div className="w-3 h-3 border-2 border-amber-500 border-t-transparent rounded-full animate-spin"></div>
+                    <span>Analyzing...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles size={14} />
+                    <span>Generate Summary</span>
+                  </>
+                )}
+              </button>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Interactive Engagement Area */}
