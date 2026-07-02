@@ -1,0 +1,6 @@
+{
+  "name": "Personal Blog",
+  "description": "A elegant single-page personal blog featuring a beautifully crafted article layout with reading time, author card, tag lists, and fully responsive design.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
